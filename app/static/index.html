@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Détection Texte Arabe LLM</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Body ===== */
+body {
+  margin: 0;
+  font-family: 'Baloo 2', cursive;
+  background: linear-gradient(135deg, #0d1b2a, #1b263b);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: 100vh;
+}
+
+/* ===== Titre principal ===== */
+h1 {
+  font-size: 50px;
+  color: #00ffff;
+  margin-top: 30px;
+  text-shadow: 2px 2px 10px rgba(0,255,255,0.5);
+}
+
+/* ===== Accordions ===== */
+.accordion, .panel {
+  width: 80%; /* même largeur pour boutons et panels */
+  margin: 15px 0;
+  border-radius: 15px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.accordion {
+  background: linear-gradient(135deg, #6a11cb, #2575fc); /* bleu-violet */
+  color: #fff;
+  cursor: pointer;
+  padding: 15px 20px;
+  font-size: 24px;
+  border: none;
+  outline: none;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.accordion:hover {
+  background: linear-gradient(135deg, #2575fc, #6a11cb);
+}
+
+/* Icone + / - */
+.accordion:after {
+  content: '\002B';
+  color: #fff;
+  float: right;
+  font-size: 24px;
+  transition: 0.4s;
+}
+
+.accordion.active:after {
+  content: "\2212";
+}
+
+/* ===== Panels ===== */
+.panel {
+  padding: 15px 20px; /* même padding que les boutons */
+  display: none;
+  background-color: rgba(0,0,0,0.4);
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+.panel ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.panel ul li {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+pre {
+  background-color: rgba(0,0,0,0.3);
+  padding: 10px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 16px;
+}
+
+/* ===== Bouton Tester le modèle ===== */
+button.test-btn {
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: #fff;
+  font-size: 20px;
+  padding: 12px 35px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 15px;
+  box-shadow: 0 6px 18px rgba(106,17,203,0.5);
+  transition: all 0.3s ease;
+}
+
+button.test-btn:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #2575fc, #6a11cb);
+  box-shadow: 0 8px 25px rgba(106,17,203,0.7);
+}
+
+/* ===== Footer ===== */
+footer {
+  margin-top: 30px;
+  font-size: 14px;
+  color: #00ffff;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+  0% {opacity: 0; transform: translateY(-20px);}
+  100% {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes slideUp {
+  0% {opacity: 0; transform: translateY(50px);}
+  100% {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+</style>
+</head>
+<body>
+
+  <h1>Détection Texte Arabe LLM</h1>
+
+<!-- Projet -->
+<button class="accordion">Projet</button>
+<div class="panel projet">
+  <p>
+    Ce projet est <strong>éducatif</strong> et a été réalisé dans le but d’apprendre, expérimenter et comprendre le fonctionnement des modèles de détection de texte généré par des modèles de langage (LLM).  
+    L’objectif principal est de détecter si un texte arabe a été écrit par un humain ou généré par un LLM, tout en offrant une interface interactive pour visualiser les résultats et tester le modèle.
+  </p>
+</div>
+
+
+  <!-- Accordions -->
+  <button class="accordion">Data Description</button>
+  <div class="panel">
+    <h3>Train Set</h3>
+    <ul>
+      <li>Nombre de textes : 6763</li>
+      <li>Nombre moyen de mots : 256</li>
+      <li>Longueur min/max : 665 / 47667 caractères</li>
+      <li>Nombre de mots min/max : 101 / 8687 mots</li>
+    </ul>
+    <h3>Dev Set</h3>
+    <ul>
+      <li>Nombre de textes : 1450</li>
+      <li>Nombre moyen de mots : 253</li>
+      <li>Longueur min/max : 665 / 4581 caractères</li>
+      <li>Nombre de mots min/max : 100 / 842 mots</li>
+
+    </ul>
+  </div>
+
+<button class="accordion">Prétraitement des données</button>
+<div class="panel">
+  <p>
+    Avant de fine-tuner notre modèle sur le texte arabe, nous appliquons plusieurs étapes de nettoyage pour améliorer la qualité des données :
+  </p>
+  <ul>
+    <li> <strong>Suppression des diacritiques (tashkeel)</strong> : pour enlever les signes diacritiques qui ne sont pas nécessaires à l’apprentissage.</li>
+    <li> <strong>Normalisation des variantes de l’alif</strong> : unifier les différentes formes d’alif (إ, أ, آ, ا) en une seule forme standard.</li>
+    <li> <strong>Suppression des caractères non-arabes</strong> : retirer les chiffres, symboles ou lettres non-arabes, en conservant uniquement les espaces.</li>
+  </ul>
+</div>
+
+<button class="accordion">Fine-tuning du modèle</button>
+<div class="panel">
+  <p>
+    Le modèle a été fine-tuné sur le texte arabe en utilisant <strong>CAMeL-Lab/bert-base-arabic-camelbert-mix</strong> comme modèle de base.  
+    La tokenization et les paramètres d’entraînement ont été configurés pour maximiser les performances.
+  </p>
+  <ul>
+    <li> <strong>Modèle de base :</strong> CAMeL-Lab/bert-base-arabic-camelbert-mix</li>
+    <li> <strong>Époques :</strong> 10</li>
+    <li> <strong>Learning rate :</strong> 2e-5 avec planification <em>cosine</em></li>
+    <li> <strong>Batch size :</strong> 8 par device (train & eval)</li>
+    <li> <strong>Optimiseur :</strong> AdamW avec weight decay 0.01</li>
+    <li> <strong>Précision mixte :</strong> FP16 activée pour GPU</li>
+  </ul>
+  <p><strong>Performance finale sur dev dataset :</strong></p>
+  <ul>
+    <li> Accuracy : 99.66%</li>
+    <li> Precision : 99.33%</li>
+    <li> Recall : 100%</li>
+    <li> F1 Score : 99.66%</li>
+    <li> Temps d’évaluation : 5.52 secondes</li>
+  </ul>
+</div>
+
+
+
+<button class="accordion">Déploiement</button>
+<div class="panel">
+  <p>
+    Le modèle entraîné est hébergé sur <strong>Hugging Face Hub</strong> pour un accès facile et centralisé.  
+    Pour l’inférence en temps réel, nous avons créé une API avec <strong>FastAPI</strong> qui utilise ce modèle comme endpoint.
+  </p>
+  <ul>
+    <li> <strong>Hébergement :</strong> Hugging Face Hub (<em>younesds/detect_arabic_llm_model</em>)</li>
+    <li> <strong>API :</strong> FastAPI exposant un endpoint `/predict` pour effectuer des prédictions</li>
+    <li> <strong>Accès :</strong> L’API peut être utilisée depuis n’importe quel client HTTP ou interface web</li>
+    <li> <strong>Test :</strong> Vous pouvez tester l’inférence directement via l’interface ci-dessous :</li>
+  </ul>
+  <button class="test-btn" onclick="window.location.href='static/inference.html'">
+    Tester le modèle
+  </button>
+</div>
+  <footer>&copy; 2025 YOUNES ELBOUKNIFY - Projet éducatif</footer>
+
+  <script>
+    const acc = document.getElementsByClassName("accordion");
+    for (let i = 0; i < acc.length; i++) {
+      acc[i].addEventListener("click", function() {
+        this.classList.toggle("active");
+        const panel = this.nextElementSibling;
+        panel.style.display = (panel.style.display === "block") ? "none" : "block";
+      });
+    }
+  </script>
+
+</body>
+</html>
